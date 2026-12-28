@@ -21,15 +21,26 @@ export default function ContentPage() {
   const setCat = (id: number, patch: Record<string, string>) => setCats(prev => prev.map(c => c.id === id ? { ...c, ...patch } : c))
   const changedCats = cats.filter(c => { const o = savedCats.find(x => x.id === c.id); return o && (o.name !== c.name || (o.icon || '') !== (c.icon || '') || o.emoji !== c.emoji) })
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   const [active, setActive] = useState<string>(CONTENT[0].id)
   const [query, setQuery] = useState('')
 
-  useEffect(() => {
-    fetch('/api/admin/settings').then(r => r.json()).then(d => { setSaved(d.settings || {}); setValues(d.settings || {}) }).catch(() => {}).finally(() => setLoading(false))
-    fetch('/api/admin/categories').then(r => r.json()).then(d => { setCats(d.categories || []); setSavedCats(d.categories || []) }).catch(() => {})
-  }, [])
+  const load = () => {
+    setLoading(true); setLoadError('')
+    fetch('/api/admin/settings', { cache: 'no-store' })
+      .then(async r => {
+        if (r.status === 401) { location.href = '/admin/login'; return null }
+        if (!r.ok) throw new Error(`Сервер ответил ${r.status}`)
+        return r.json()
+      })
+      .then(d => { if (!d) return; setSaved(d.settings || {}); setValues(d.settings || {}) })
+      .catch(e => setLoadError(e?.message || 'Не удалось загрузить настройки'))
+      .finally(() => setLoading(false))
+    fetch('/api/admin/categories', { cache: 'no-store' }).then(r => r.json()).then(d => { setCats(d.categories || []); setSavedCats(d.categories || []) }).catch(() => {})
+  }
+  useEffect(() => { load() }, [])
 
   const set = (key: string, v: string) => setValues(prev => ({ ...prev, [key]: v }))
   const changedKeys = useMemo(() => {
@@ -73,6 +84,12 @@ export default function ContentPage() {
   const customized = (g: typeof CONTENT[number]) => g.fields.filter(f => saved[f.key]).length
 
   if (loading) return <div className="ad-loading"><Loader2 size={28} className="animate-spin" /></div>
+  if (loadError) return (
+    <div className="ad-empty" style={{ margin: '40px auto', maxWidth: 480, textAlign: 'center' }}>
+      <p style={{ marginBottom: 12 }}>Не удалось загрузить контент: {loadError}</p>
+      <button type="button" className="btn-primary" onClick={load}>Повторить</button>
+    </div>
+  )
 
   return (
     <div className="ad-page">

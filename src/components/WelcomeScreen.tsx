@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
 /**
@@ -18,12 +18,19 @@ export function WelcomeScreen() {
   const ref = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
+  // React при гидрации снимает с <html> атрибут, который поставил скрипт в <head>,
+  // поэтому флаг живёт в window, а атрибут возвращаем до первой отрисовки.
+  useLayoutEffect(() => {
+    if ((window as any).__fkWelcome) document.documentElement.setAttribute('data-welcome', '1')
+  }, [])
+
   useEffect(() => {
     const el = ref.current
     const canvas = canvasRef.current
     if (!el || !canvas) return
-    // Показ разрешён только если скрипт в <head> поставил атрибут
-    if (document.documentElement.getAttribute('data-welcome') !== '1') { el.remove(); return }
+    // Показ разрешён только если скрипт в <head> поставил флаг (один раз за визит)
+    if (!(window as any).__fkWelcome) { el.remove(); return }
+    ;(window as any).__fkWelcome = 0
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const c = canvas.getContext('2d')

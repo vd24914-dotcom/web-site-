@@ -759,3 +759,45 @@ html[data-theme="dark"] .ok-box { background:rgba(80,190,120,.12); border-color:
 /* Текст на розовой заливке */
 :root { --on-pink:#fff; }
 html[data-theme="dark"] { --on-pink:#2a0f1c; }
+
+/* ── Заставка при входе (components/WelcomeScreen) ─────────────────────────── */
+@font-face { font-family:'Welcome Round';  src:url('/welcome/nunito-bold.ttf') format('truetype'); font-weight:700; font-display:swap; }
+@font-face { font-family:'Welcome Script'; src:url('/welcome/pacifico.ttf') format('truetype'); font-weight:400; font-display:swap; }
+.welcome { display:none; }
+html[data-welcome="1"] .welcome {
+  position:fixed; inset:0; z-index:2147483000; display:grid; place-content:center; justify-items:center;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 42%,#fffdf6,#fff0d9);
+  color:#512d39; text-align:center; transition:opacity .35s ease; touch-action:none; overscroll-behavior:contain;
+}
+[data-theme="dark"] .welcome { background:radial-gradient(ellipse at 50% 42%,#2e1d29,#1a1219); color:#f4e9ee; }
+.welcome.welcome-out { opacity:0; pointer-events:none; }
+.welcome-fig { position:relative; margin:0; width:min(88vw,52dvh,52vh,460px); animation:welcome-pop .8s both; }
+.welcome-fig canvas { display:block; width:100%; height:auto; mask-image:linear-gradient(black 96%,transparent); -webkit-mask-image:linear-gradient(black 96%,transparent); }
+.welcome-fig i { position:absolute; color:#efa015; animation:welcome-pulse 1.6s infinite alternate; font:normal 32px Georgia,serif; top:24%; left:6%; }
+.welcome-fig i + i { left:84%; top:21%; color:#00877e; animation-delay:-1s; }
+.welcome-fig i + i + i { left:78%; top:6%; color:#cf2748; font-size:23px; }
+.welcome-sub { margin:2.5dvh 0 0; font:700 min(5vw,3.4dvh,22px)/1.3 'Welcome Round','Gotham Pro',sans-serif; }
+.welcome-title { margin:0; font:normal min(12vw,8dvh,66px)/1.5 'Welcome Script',cursive; color:#bc1539; letter-spacing:0; }
+[data-theme="dark"] .welcome-title { color:#fa87a1; }
+.welcome-dots { display:flex; gap:8px; margin-top:2.5dvh; }
+.welcome-dots b { width:9px; height:9px; border-radius:50%; background:#cb1840; animation:welcome-hop .65s infinite alternate; }
+.welcome-dots b + b { background:#ed9709; animation-delay:-.25s; }
+.welcome-dots b + b + b { background:#00877e; animation-delay:-.5s; }
+@keyframes welcome-hop { to { transform:translateY(-7px); } }
+@keyframes welcome-pulse { to { transform:scale(.55) rotate(22deg); } }
+@keyframes welcome-pop { 0% { transform:translateY(35px) scale(.85); opacity:0; } 70% { transform:translateY(-4px) scale(1.02); } }
+/* Низкие телефоны в альбомной ориентации: картинка меньше, подписи компактнее */
+@media (max-height:480px) {
+  .welcome-fig { width:min(40vw,46dvh); }
+  .welcome-sub { margin-top:6px; }
+  .welcome-dots { margin-top:8px; }
+}
+html[data-welcome="1"] body { overflow:hidden; }
+@media (prefers-reduced-motion:reduce) { .welcome, .welcome * { animation:none !important; } }
+/* Фон на телефонах: мягче размытие градиента и чуть темнее подложка, чтобы текст читался на маленьком экране */
+@media (max-width:768px) {
+  .site-veil-lines { opacity:.7; }
+  [data-theme="dark"] .veil-dim { background:rgba(22,16,22,.88); }
+  .site-veil { height:100lvh; }
+}

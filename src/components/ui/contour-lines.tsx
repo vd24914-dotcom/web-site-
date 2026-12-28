@@ -19,9 +19,12 @@ interface Props {
   opacity?: number
 }
 
-const CELLS = 96
 const WAVE_AMOUNT = 0.37
-const FRAME_MS = 40
+// На телефонах (узкий экран или сенсорный ввод) сетка грубее и кадры реже:
+// узор под размытыми карточками всё равно не различим в деталях, а батарею бережём.
+const isMobile = () => typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches)
+const cellsFor = () => (isMobile() ? 48 : 96)
+const frameMsFor = () => (isMobile() ? 66 : 40)
 
 const field = (x: number, y: number, t: number) => {
   let f = Math.sin(x * 1.0 + t * 0.6) * 0.5
@@ -40,11 +43,13 @@ export function ContourLines({ className, scale = 3.8, count = 2.5, speed = 1.66
     const context = canvas.getContext('2d')
     if (!context) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const CELLS = cellsFor()
+    const FRAME_MS = frameMsFor()
 
     let width = 0, height = 0, ratio = 1
     const size = () => {
       width = canvas.clientWidth; height = canvas.clientHeight
-      ratio = Math.min(window.devicePixelRatio || 1, 2)
+      ratio = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 2)
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
     }

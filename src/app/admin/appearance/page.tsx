@@ -83,35 +83,35 @@ export default function ContentPage() {
   const groups = q ? CONTENT.map(g => ({ ...g, fields: g.fields.filter(matches) })).filter(g => g.fields.length) : CONTENT.filter(g => g.id === active)
   const customized = (g: typeof CONTENT[number]) => g.fields.filter(f => saved[f.key]).length
 
-  if (loading) return <div className="ad-loading"><Loader2 size={28} className="animate-spin" /></div>
+  if (loading) return <div className="panel-loading"><Loader2 size={28} className="animate-spin" /></div>
   if (loadError) return (
-    <div className="ad-empty" style={{ margin: '40px auto', maxWidth: 480, textAlign: 'center' }}>
+    <div className="panel-empty" style={{ margin: '40px auto', maxWidth: 480, textAlign: 'center' }}>
       <p style={{ marginBottom: 12 }}>Не удалось загрузить контент: {loadError}</p>
       <button type="button" className="btn-primary" onClick={load}>Повторить</button>
     </div>
   )
 
   return (
-    <div className="ad-page">
-      <header className="ad-head">
+    <div className="panel-page">
+      <header className="panel-head">
         <div>
           <h1>Контент сайта</h1>
           <p>Все тексты и картинки. Пустое поле — показывается стандартный текст (он виден серым).</p>
         </div>
-        <div className="ad-head-actions">
-          <a href="/" target="_blank" className="ad-btn ghost"><ExternalLink size={16} /> Открыть сайт</a>
+        <div className="panel-head-actions">
+          <a href="/" target="_blank" className="panel-btn ghost"><ExternalLink size={16} /> Открыть сайт</a>
         </div>
       </header>
 
-      <div className="ad-search">
+      <div className="panel-search">
         <Search size={17} />
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Найти текст на сайте: например «доставка» или «Заказать»" />
         {query && <button type="button" onClick={() => setQuery('')} aria-label="Очистить">×</button>}
       </div>
 
-      <div className="ad-content">
+      <div className="panel-content">
         {!q && (
-          <nav className="ad-groups" aria-label="Разделы">
+          <nav className="panel-groups" aria-label="Разделы">
             {CONTENT.map(g => (
               <button key={g.id} type="button" className={active === g.id ? 'on' : ''} onClick={() => setActive(g.id)}>
                 <span>{g.title}</span>
@@ -121,19 +121,19 @@ export default function ContentPage() {
           </nav>
         )}
 
-        <div className="ad-main">
-          {q && groups.length === 0 && <div className="ad-empty">Ничего не нашлось по «{query}»</div>}
+        <div className="panel-main">
+          {q && groups.length === 0 && <div className="panel-empty">Ничего не нашлось по «{query}»</div>}
 
           {groups.map(g => (
-            <section key={g.id} className="ad-card">
-              <div className="ad-card-head">
+            <section key={g.id} className="panel-card">
+              <div className="panel-card-head">
                 <h2>{g.title}</h2>
                 {g.description && <p>{g.description}</p>}
               </div>
               {chunks(g.fields).map((c, ci) => {
-                const fields = <div className="ad-fields">{c.fields.map(f => <Field key={f.key} f={f} value={values[f.key] || ''} saved={saved[f.key] || ''} onChange={v => set(f.key, v)} />)}</div>
+                const fields = <div className="panel-fields">{c.fields.map(f => <Field key={f.key} f={f} value={values[f.key] || ''} saved={saved[f.key] || ''} onChange={v => set(f.key, v)} />)}</div>
                 return c.section
-                  ? <div key={ci} className="ad-sec"><div className="ad-sec-title">{c.section}</div>{fields}</div>
+                  ? <div key={ci} className="panel-sec"><div className="panel-sec-title">{c.section}</div>{fields}</div>
                   : <div key={ci}>{fields}</div>
               })}
               {g.id === 'hero' && <HeroExtra values={values} set={set} cats={cats} setCat={setCat} />}
@@ -143,10 +143,10 @@ export default function ContentPage() {
         </div>
       </div>
 
-      <div className={`ad-savebar${dirty || justSaved ? ' show' : ''}`}>
+      <div className={`panel-savebar${dirty || justSaved ? ' show' : ''}`}>
         <span>{justSaved ? <><Check size={16} /> Сохранено, сайт обновится через пару секунд</> : `Несохранённых изменений: ${changedKeys.length + changedCats.length}`}</span>
-        {dirty && <button type="button" className="ad-btn ghost" onClick={() => { setValues({ ...saved }); setCats(savedCats) }}><Undo2 size={16} /> Отменить</button>}
-        {dirty && <button type="button" className="ad-btn primary" onClick={save} disabled={saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Сохранить</button>}
+        {dirty && <button type="button" className="panel-btn ghost" onClick={() => { setValues({ ...saved }); setCats(savedCats) }}><Undo2 size={16} /> Отменить</button>}
+        {dirty && <button type="button" className="panel-btn primary" onClick={save} disabled={saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Сохранить</button>}
       </div>
     </div>
   )
@@ -185,17 +185,17 @@ function IconField({ k, value, onChange }: { k: string; value: string; onChange:
     setBusy(false)
   }
   return (
-    <div className="ad-icon-field">
-      <div className={`ad-icon-prev${value ? ' custom' : ''}`}>
+    <div className="panel-icon-field">
+      <div className={`panel-icon-prev${value ? ' custom' : ''}`}>
         {busy ? <Loader2 size={22} className="animate-spin" /> : value ? <img src={value} alt="" /> : D ? <D size={26} /> : null}
       </div>
-      <div className="ad-icon-side">
-        <span className="ad-icon-state">{value ? 'Своя картинка' : 'Стандартная иконка'}</span>
-        <div className="ad-icon-btns">
-          <button type="button" className="ad-btn ghost sm" onClick={() => input.current?.click()} disabled={busy}><Upload size={14} /> {value ? 'Заменить' : 'Загрузить свою'}</button>
-          {value && <button type="button" className="ad-reset" onClick={() => onChange('')}><RotateCcw size={12} /> стандартная</button>}
+      <div className="panel-icon-side">
+        <span className="panel-icon-state">{value ? 'Своя картинка' : 'Стандартная иконка'}</span>
+        <div className="panel-icon-btns">
+          <button type="button" className="panel-btn ghost sm" onClick={() => input.current?.click()} disabled={busy}><Upload size={14} /> {value ? 'Заменить' : 'Загрузить свою'}</button>
+          {value && <button type="button" className="panel-reset" onClick={() => onChange('')}><RotateCcw size={12} /> стандартная</button>}
         </div>
-        {error && <small className="ad-hint err">{error}</small>}
+        {error && <small className="panel-hint err">{error}</small>}
       </div>
       <input ref={input} type="file" hidden accept="image/png,image/webp,image/svg+xml,image/jpeg,image/gif" onChange={e => { const file = e.target.files?.[0]; if (file) upload(file); e.target.value = '' }} />
     </div>
@@ -208,25 +208,25 @@ function Field({ f, value, saved, onChange }: { f: ContentField; value: string; 
   const changed = value !== saved
   const wide = type === 'textarea' || type === 'image'
   return (
-    <div className={`ad-field${wide ? ' wide' : ''}${changed ? ' changed' : ''}`}>
-      <div className="ad-label">
+    <div className={`panel-field${wide ? ' wide' : ''}${changed ? ' changed' : ''}`}>
+      <div className="panel-label">
         <label htmlFor={`f-${f.key}`}>{f.label}</label>
         {value && type !== 'toggle' && type !== 'image' && type !== 'icon' && (
-          <button type="button" className="ad-reset" onClick={() => onChange('')} title="Вернуть стандартный текст"><RotateCcw size={12} /> по умолчанию</button>
+          <button type="button" className="panel-reset" onClick={() => onChange('')} title="Вернуть стандартный текст"><RotateCcw size={12} /> по умолчанию</button>
         )}
       </div>
-      {type === 'textarea' && <textarea id={`f-${f.key}`} className="ad-input" rows={3} placeholder={def} value={value} onChange={e => onChange(e.target.value)} />}
-      {(type === 'text' || type === 'url' || type === 'emoji') && <input id={`f-${f.key}`} className={`ad-input${type === 'emoji' ? ' emoji' : ''}`} placeholder={def} value={value} onChange={e => onChange(e.target.value)} />}
-      {type === 'datetime' && <input id={`f-${f.key}`} type="datetime-local" className="ad-input" value={value} onChange={e => onChange(e.target.value)} />}
+      {type === 'textarea' && <textarea id={`f-${f.key}`} className="panel-input" rows={3} placeholder={def} value={value} onChange={e => onChange(e.target.value)} />}
+      {(type === 'text' || type === 'url' || type === 'emoji') && <input id={`f-${f.key}`} className={`panel-input${type === 'emoji' ? ' emoji' : ''}`} placeholder={def} value={value} onChange={e => onChange(e.target.value)} />}
+      {type === 'datetime' && <input id={`f-${f.key}`} type="datetime-local" className="panel-input" value={value} onChange={e => onChange(e.target.value)} />}
       {type === 'toggle' && (
-        <label className="ad-switch">
+        <label className="panel-switch">
           <input type="checkbox" checked={(value || def) !== '0'} onChange={e => onChange(e.target.checked ? '1' : '0')} />
           <span /> {(value || def) !== '0' ? 'Включено' : 'Выключено'}
         </label>
       )}
       {type === 'image' && <ImageUploader value={value} onChange={onChange} hint={f.hint} />}
       {type === 'icon' && <IconField k={f.key} value={value} onChange={onChange} />}
-      {f.hint && type !== 'image' && <small className="ad-hint">{f.hint}</small>}
+      {f.hint && type !== 'image' && <small className="panel-hint">{f.hint}</small>}
     </div>
   )
 }
@@ -239,39 +239,39 @@ function HeroExtra({ values, set, cats, setCat }: { values: Record<string, strin
   const move = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= nav.length) return; const n = [...nav]; [n[i], n[j]] = [n[j], n[i]]; setNav(n) }
   return (
     <>
-      <div className="ad-sub">
-        <div className="ad-card-head"><h3>Меню первого экрана</h3><p>Ссылка — страница (/catalog, /sale, /news) или якорь на главной (/#about, /#contact)</p></div>
-        <div className="ad-list">
+      <div className="panel-sub">
+        <div className="panel-card-head"><h3>Меню первого экрана</h3><p>Ссылка — страница (/catalog, /sale, /news) или якорь на главной (/#about, /#contact)</p></div>
+        <div className="panel-list">
           {nav.map((item, i) => (
-            <div key={i} className="ad-row">
-              <input className="ad-input" placeholder="Название" value={item.name} onChange={e => setNav(nav.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
-              <input className="ad-input" placeholder="/catalog" value={item.href} onChange={e => setNav(nav.map((x, j) => j === i ? { ...x, href: e.target.value } : x))} />
-              <div className="ad-row-tools">
+            <div key={i} className="panel-row">
+              <input className="panel-input" placeholder="Название" value={item.name} onChange={e => setNav(nav.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+              <input className="panel-input" placeholder="/catalog" value={item.href} onChange={e => setNav(nav.map((x, j) => j === i ? { ...x, href: e.target.value } : x))} />
+              <div className="panel-row-tools">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Выше"><ArrowUp size={15} /></button>
                 <button type="button" onClick={() => move(i, 1)} disabled={i === nav.length - 1} aria-label="Ниже"><ArrowDown size={15} /></button>
                 <button type="button" className="danger" onClick={() => setNav(nav.filter((_, j) => j !== i))} aria-label="Удалить"><Trash2 size={15} /></button>
               </div>
             </div>
           ))}
-          <button type="button" className="ad-add" onClick={() => setNav([...nav, { name: '', href: '/' }])}><Plus size={15} /> Добавить пункт</button>
+          <button type="button" className="panel-add" onClick={() => setNav([...nav, { name: '', href: '/' }])}><Plus size={15} /> Добавить пункт</button>
         </div>
       </div>
-      <div className="ad-sub">
-        <div className="ad-card-head"><h3>Карточки категорий</h3><p>Отметьте, какие показывать под заголовком (лучше 4, до 8), порядок — как отмечали. Название и картинку карточки меняйте прямо здесь</p></div>
-        {cats.length === 0 ? <div className="ad-empty">Категорий пока нет</div> : (
-          <div className="ad-cats">
+      <div className="panel-sub">
+        <div className="panel-card-head"><h3>Карточки категорий</h3><p>Отметьте, какие показывать под заголовком (лучше 4, до 8), порядок — как отмечали. Название и картинку карточки меняйте прямо здесь</p></div>
+        {cats.length === 0 ? <div className="panel-empty">Категорий пока нет</div> : (
+          <div className="panel-cats">
             {cats.map((c: any) => {
               const idx = slugs.indexOf(c.slug)
               return (
-                <div key={c.id} className={`ad-cat${idx >= 0 ? ' on' : ''}`}>
-                  <label className="ad-cat-top">
+                <div key={c.id} className={`panel-cat${idx >= 0 ? ' on' : ''}`}>
+                  <label className="panel-cat-top">
                     <input type="checkbox" checked={idx >= 0} onChange={() => toggle(c.slug)} />
                     <span>{idx >= 0 ? `На главной · ${idx + 1}` : 'Не показывается'}</span>
                   </label>
                   <ImageUploader value={c.icon || ''} onChange={url => setCat(c.id, { icon: url })} aspect="1:1" preview="category" transparent hint="PNG с прозрачным фоном" />
-                  <div className="ad-cat-fields">
-                    <input className="ad-input" value={c.name} onChange={e => setCat(c.id, { name: e.target.value })} placeholder="Название" />
-                    <input className="ad-input emoji" value={c.emoji || ''} onChange={e => setCat(c.id, { emoji: e.target.value })} title="Эмодзи, если нет картинки" />
+                  <div className="panel-cat-fields">
+                    <input className="panel-input" value={c.name} onChange={e => setCat(c.id, { name: e.target.value })} placeholder="Название" />
+                    <input className="panel-input emoji" value={c.emoji || ''} onChange={e => setCat(c.id, { emoji: e.target.value })} title="Эмодзи, если нет картинки" />
                   </div>
                 </div>
               )
@@ -297,26 +297,26 @@ function ReelsEditor({ values, set }: { values: Record<string, string>; set: (k:
   const move = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= reels.length) return; const n = [...reels]; [n[i], n[j]] = [n[j], n[i]]; setReels(n) }
   const on = values.reels_enabled === '1'
   return (
-    <div className="ad-sub">
-      <div className="ad-card-head"><h3>Видео</h3><p>В Instagram: «Поделиться» → «Копировать ссылку». К каждому рилсу загрузите обложку 9:16</p></div>
-      <label className="ad-switch big">
+    <div className="panel-sub">
+      <div className="panel-card-head"><h3>Видео</h3><p>В Instagram: «Поделиться» → «Копировать ссылку». К каждому рилсу загрузите обложку 9:16</p></div>
+      <label className="panel-switch big">
         <input type="checkbox" checked={on} onChange={e => set('reels_enabled', e.target.checked ? '1' : '')} />
         <span /> {on ? 'Блок показывается на сайте' : 'Блок скрыт'}
       </label>
-      <div className="ad-row" style={{ gridTemplateColumns: '1fr auto', marginTop: 16 }}>
-        <input className="ad-input" placeholder="https://www.instagram.com/reel/..." value={input} onChange={e => { setInput(e.target.value); setError('') }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
-        <button type="button" className="ad-btn primary" onClick={add}><Plus size={16} /> Добавить</button>
+      <div className="panel-row" style={{ gridTemplateColumns: '1fr auto', marginTop: 16 }}>
+        <input className="panel-input" placeholder="https://www.instagram.com/reel/..." value={input} onChange={e => { setInput(e.target.value); setError('') }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
+        <button type="button" className="panel-btn primary" onClick={add}><Plus size={16} /> Добавить</button>
       </div>
-      {error && <small className="ad-hint err">{error}</small>}
-      <div className="ad-reels">
-        {reels.length === 0 && <div className="ad-empty">Пока нет ни одного рилса</div>}
+      {error && <small className="panel-hint err">{error}</small>}
+      <div className="panel-reels">
+        {reels.length === 0 && <div className="panel-empty">Пока нет ни одного рилса</div>}
         {reels.map((r, i) => (
-          <div key={r.id} className="ad-reel">
-            <div className="ad-reel-cover">{r.cover ? <img src={r.cover} alt="" /> : <span>нет обложки</span>}</div>
-            <div className="ad-reel-main">
-              <div className="ad-reel-top">
+          <div key={r.id} className="panel-reel">
+            <div className="panel-reel-cover">{r.cover ? <img src={r.cover} alt="" /> : <span>нет обложки</span>}</div>
+            <div className="panel-reel-main">
+              <div className="panel-reel-top">
                 <a href={reelUrl(r.id)} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> reel/{r.id}</a>
-                <div className="ad-row-tools">
+                <div className="panel-row-tools">
                   <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Выше"><ArrowUp size={15} /></button>
                   <button type="button" onClick={() => move(i, 1)} disabled={i === reels.length - 1} aria-label="Ниже"><ArrowDown size={15} /></button>
                   <button type="button" className="danger" onClick={() => setReels(reels.filter((_, j) => j !== i))} aria-label="Удалить"><Trash2 size={15} /></button>

@@ -123,10 +123,10 @@ export default function SettingsPage() {
                     <label style={check}><input type="checkbox" checked={r.security} onChange={e => update(i, { security: e.target.checked })} /> <KeyRound size={13} /> Коды подтверждения</label>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="ad-btn" title="Отправить тест" onClick={() => test(r.chatId)} disabled={!!testing || !st.hasToken} style={{ height: 34, padding: '0 10px' }}>
+                    <button type="button" className="panel-btn" title="Отправить тест" onClick={() => test(r.chatId)} disabled={!!testing || !st.hasToken} style={{ height: 34, padding: '0 10px' }}>
                       {testing === r.chatId ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                     </button>
-                    <button type="button" className="ad-btn" title="Убрать" onClick={() => remove(i)} style={{ height: 34, padding: '0 10px', color: '#b91c1c' }}><Trash2 size={15} /></button>
+                    <button type="button" className="panel-btn" title="Убрать" onClick={() => remove(i)} style={{ height: 34, padding: '0 10px', color: '#b91c1c' }}><Trash2 size={15} /></button>
                   </div>
                 </div>
               ))}
@@ -138,12 +138,12 @@ export default function SettingsPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'start' }}>
                 <input className="input" value={newR.name} onChange={e => setNewR({ ...newR, name: e.target.value })} placeholder="Имя" />
                 <input className="input" value={newR.chatId} onChange={e => setNewR({ ...newR, chatId: e.target.value.replace(/[^\d-]/g, '') })} placeholder="Chat ID" />
-                <button type="button" className="ad-btn primary" onClick={() => addRecipient(newR)} disabled={!newR.chatId} style={{ height: 46 }}><UserPlus size={16} /> Добавить</button>
+                <button type="button" className="panel-btn primary" onClick={() => addRecipient(newR)} disabled={!newR.chatId} style={{ height: 46 }}><UserPlus size={16} /> Добавить</button>
               </div>
               <div style={{ display: 'flex', gap: 14, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <label style={check}><input type="checkbox" checked={newR.orders} onChange={e => setNewR({ ...newR, orders: e.target.checked })} /> Заявки</label>
                 <label style={check}><input type="checkbox" checked={newR.security} onChange={e => setNewR({ ...newR, security: e.target.checked })} /> Коды подтверждения</label>
-                <button type="button" className="ad-btn" onClick={findChats} disabled={finding || (!token.trim() && !st.hasToken)} style={{ marginLeft: 'auto', height: 34 }}>
+                <button type="button" className="panel-btn" onClick={findChats} disabled={finding || (!token.trim() && !st.hasToken)} style={{ marginLeft: 'auto', height: 34 }}>
                   {finding ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} Кто написал боту
                 </button>
               </div>
@@ -151,7 +151,7 @@ export default function SettingsPage() {
               {chats && chats.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   {chats.map(c => (
-                    <button key={c.id} type="button" className="ad-btn" onClick={() => addRecipient({ chatId: c.id, name: c.type === 'private' ? c.title.replace(/^@/, '') : c.title, orders: newR.orders, security: newR.security })} style={{ height: 32, fontSize: '.8rem' }}>
+                    <button key={c.id} type="button" className="panel-btn" onClick={() => addRecipient({ chatId: c.id, name: c.type === 'private' ? c.title.replace(/^@/, '') : c.title, orders: newR.orders, security: newR.security })} style={{ height: 32, fontSize: '.8rem' }}>
                       {c.type === 'private' ? '👤' : c.type === 'channel' ? '📣' : '👥'} {c.title} · <span style={{ color: 'var(--text-sub)', fontWeight: 500 }}>{c.id}</span>
                     </button>
                   ))}
@@ -187,7 +187,7 @@ export default function SettingsPage() {
             <p style={{ color: 'var(--text-sub)', fontSize: '.875rem', marginBottom: 14, lineHeight: 1.6 }}>
               Email и пароль меняются в разделе «Безопасность». Код подтверждения приходит получателям с галочкой «Коды подтверждения».
             </p>
-            <Link href="/admin/security" className="ad-btn">Открыть «Безопасность» →</Link>
+            <Link href="/admin/security" className="panel-btn">Открыть «Безопасность» →</Link>
           </div>
         </>
       )}

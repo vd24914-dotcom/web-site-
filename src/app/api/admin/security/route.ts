@@ -10,8 +10,8 @@ export async function GET() {
   const session: any = await getSession()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const admin = await prisma.admin.findUnique({ where: { id: Number(session.id) } })
-  const { token, chatIds } = await getTelegramConfig()
-  return NextResponse.json({ email: admin?.email || session.email, telegramReady: !!token && chatIds.length > 0 })
+  const { token, securityChatIds } = await getTelegramConfig()
+  return NextResponse.json({ email: admin?.email || session.email, telegramReady: !!token && securityChatIds.length > 0 })
 }
 
 // Смена email и/или пароля. Нужны текущий пароль и код из Telegram (если бот настроен).
@@ -33,8 +33,8 @@ export async function POST(req: NextRequest) {
   if (!currentPassword) return NextResponse.json({ error: 'Введите текущий пароль' }, { status: 400 })
   if (!await bcrypt.compare(currentPassword, admin.passwordHash)) return NextResponse.json({ error: 'Текущий пароль неверный' }, { status: 403 })
 
-  const { token, chatIds } = await getTelegramConfig()
-  const telegramReady = !!token && chatIds.length > 0
+  const { token, securityChatIds } = await getTelegramConfig()
+  const telegramReady = !!token && securityChatIds.length > 0
   if (telegramReady) {
     const cfg = await getConfig([CFG.codeHash, CFG.codeExpires])
     if (!cfg[CFG.codeHash]) return NextResponse.json({ error: 'Сначала запросите код подтверждения в Telegram' }, { status: 400 })

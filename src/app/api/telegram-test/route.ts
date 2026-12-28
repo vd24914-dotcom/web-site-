@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     chatId: chatId || null,
   }
   if (!token || !chatId) {
-    return NextResponse.json({ ...info, reason: 'Telegram не настроен: нет токена или Chat ID (Админка → Настройки)' })
+    return NextResponse.json({ ...info, reason: 'Telegram не настроен: нет токена или получателей (Админка → Настройки)' })
   }
 
   // Берём первый товар с фото, чтобы проверить реальную ссылку

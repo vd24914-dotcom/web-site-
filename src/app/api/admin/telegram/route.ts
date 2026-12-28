@@ -1,23 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import { CFG, getConfig, getTelegramConfig, setConfig } from '@/lib/admin-config'
+import { CFG, getConfig, getTelegramConfig, setConfig, type Recipient } from '@/lib/admin-config'
 import { getBotInfo, recentChats, sendWith } from '@/lib/telegram'
 
 const mask = (t: string) => (t.length > 10 ? `${t.slice(0, 6)}…${t.slice(-4)}` : '••••')
 
 async function status() {
-  const { token, chatIds, channelId, fromDb } = await getTelegramConfig()
+  const { token, recipients, chatIds, securityChatIds, channelId, fromDb } = await getTelegramConfig()
   const bot = token ? await getBotInfo(token) : null
   return {
-    configured: !!token && chatIds.length > 0,
+    configured: !!token && recipients.length > 0,
     hasToken: !!token,
     tokenMasked: token ? mask(token) : '',
     tokenValid: !!bot,
     bot,
     source: token ? (fromDb ? 'db' : 'env') : 'none',
-    chatId: chatIds.join(', '),
+    recipients,
+    ordersCount: chatIds.length,
+    securityCount: securityChatIds.length,
     channelId,
   }
+}
+
+function parseRecipientsInput(input: any): Recipient[] | string {
+  if (!Array.isArray(input)) return 'Список получателей не распознан'
+  const out: Recipient[] = []
+  for (const r of input) {
+    const chatId = String(r?.chatId ?? '').trim()
+    if (!/^-?\d+$/.test(chatId)) return `Chat ID «${chatId || 'пусто'}» — это должно быть число (для групп может быть отрицательным)`
+    if (out.some((x) => x.chatId === chatId)) return `Chat ID ${chatId} указан дважды`
+    out.push({ chatId, name: String(r?.name || '').trim().slice(0, 60), orders: r?.orders !== false, security: r?.security !== false })
+  }
+  return out
 }
 
 export async function GET() {
@@ -41,10 +55,11 @@ export async function POST(req: NextRequest) {
     } else if (body.clearToken) {
       updates[CFG.tgToken] = null
     }
-    if (typeof body.chatId === 'string') {
-      const ids = body.chatId.split(',').map((s: string) => s.trim()).filter(Boolean)
-      if (ids.some((id: string) => !/^-?\d+$/.test(id))) return NextResponse.json({ error: 'Chat ID — это число (может быть отрицательным для групп). Несколько — через запятую' }, { status: 400 })
-      updates[CFG.tgChat] = ids.join(',') || null
+    if (body.recipients !== undefined) {
+      const parsed = parseRecipientsInput(body.recipients)
+      if (typeof parsed === 'string') return NextResponse.json({ error: parsed }, { status: 400 })
+      updates[CFG.tgRecipients] = JSON.stringify(parsed)
+      updates[CFG.tgChat] = parsed.filter((r) => r.orders).map((r) => r.chatId).join(',') || null // для совместимости
     }
     if (typeof body.channelId === 'string') {
       const ch = body.channelId.trim()
@@ -56,16 +71,19 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === 'test') {
-    const { token, chatIds } = await getTelegramConfig()
+    const { token, recipients } = await getTelegramConfig()
     if (!token) return NextResponse.json({ error: 'Сначала сохраните токен бота' }, { status: 400 })
-    if (!chatIds.length) return NextResponse.json({ error: 'Укажите Chat ID получателя' }, { status: 400 })
+    // Можно проверить одного получателя (chatId) или всех сохранённых
+    const targets = body.chatId ? [String(body.chatId)] : recipients.map((r) => r.chatId)
+    if (!targets.length) return NextResponse.json({ error: 'Добавьте хотя бы одного получателя' }, { status: 400 })
     const results = []
-    for (const id of chatIds) {
-      const r = await sendWith(token, id, '🧶 <b>Fimush.kin</b>\nТестовое сообщение из админки. Уведомления о заявках будут приходить сюда.')
+    for (const id of targets) {
+      const name = recipients.find((r) => r.chatId === id)?.name
+      const r = await sendWith(token, id, `🧶 <b>Fimush.kin</b>\nПривет${name ? `, ${name}` : ''}! Это тестовое сообщение из админки. Сюда будут приходить уведомления бота.`)
       results.push({ chatId: id, ok: !!r?.ok, error: r?.description || (r ? null : 'Нет ответа от Telegram') })
     }
     const failed = results.filter((r) => !r.ok)
-    if (failed.length) return NextResponse.json({ error: `Не доставлено в ${failed.map((f) => f.chatId).join(', ')}: ${failed[0].error || 'ошибка'}. Напишите боту /start и проверьте Chat ID`, results }, { status: 400 })
+    if (failed.length) return NextResponse.json({ error: `Не доставлено (${failed.map((f) => f.chatId).join(', ')}): ${failed[0].error || 'ошибка'}. Этот человек должен сам написать боту /start`, results }, { status: 400 })
     return NextResponse.json({ ok: true, results })
   }
 

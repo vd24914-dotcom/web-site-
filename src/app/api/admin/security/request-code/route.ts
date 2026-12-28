@@ -7,8 +7,8 @@ import { sendWith } from '@/lib/telegram'
 // Отправляет 6-значный код подтверждения в Telegram администратора.
 export async function POST() {
   if (!await getSession()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const { token, chatIds } = await getTelegramConfig()
-  if (!token || !chatIds.length) return NextResponse.json({ error: 'Telegram-бот не настроен. Сначала добавьте токен и Chat ID в «Настройках»' }, { status: 400 })
+  const { token, securityChatIds: chatIds } = await getTelegramConfig()
+  if (!token || !chatIds.length) return NextResponse.json({ error: 'Telegram-бот не настроен. Сначала добавьте токен и получателя в «Настройках»' }, { status: 400 })
 
   const cfg = await getConfig([CFG.codeSentAt])
   const sentAt = Number(cfg[CFG.codeSentAt] || 0)

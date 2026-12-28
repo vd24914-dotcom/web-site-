@@ -135,10 +135,22 @@ export function ImageCropEditor({
     setOff(clamp({ x: FW / 2 - cx * newEff, y: FH / 2 - cy * newEff }, w, h))
   }
 
-  const onWheel = (e: React.WheelEvent) => {
-    e.preventDefault()
-    onZoom(Math.min(5, Math.max(0.3, +(zoom * (e.deltaY < 0 ? 1.08 : 0.93)).toFixed(3))))
-  }
+  // Колёсико мыши — масштаб. Слушатель вешаем вручную как non-passive,
+  // иначе браузер прокручивает страницу вместо зума.
+  const frameRef = useRef<HTMLDivElement>(null)
+  const zoomRef = useRef(onZoom)
+  zoomRef.current = onZoom
+  useEffect(() => {
+    const el = frameRef.current
+    if (!el) return
+    const h = (e: WheelEvent) => {
+      e.preventDefault()
+      const cur = zoomRef.current
+      cur(Math.min(5, Math.max(0.3, +((zoom) * (e.deltaY < 0 ? 1.08 : 0.93)).toFixed(3))))
+    }
+    el.addEventListener('wheel', h, { passive: false })
+    return () => el.removeEventListener('wheel', h)
+  }, [zoom])
 
   // Поворот на 90°: перерисовываем исходник и подменяем картинку
   const rotate = async () => {
@@ -218,7 +230,7 @@ export function ImageCropEditor({
           <div>
             <div style={{ width: MAX_FRAME, height: MAX_FRAME, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div
-                onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}
+                ref={frameRef} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
                 style={{ width: FW, height: FH, position: 'relative', overflow: 'hidden', borderRadius: 12, border: '2px solid var(--border)', touchAction: 'none', cursor: 'grab', ...checker }}
               >
                 {!img && !loadError && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Loader2 size={22} className="animate-spin" style={{ color: 'var(--pink)' }} /></div>}

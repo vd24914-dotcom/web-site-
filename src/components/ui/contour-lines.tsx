@@ -21,7 +21,7 @@ interface Props {
 
 const CELLS = 96
 const WAVE_AMOUNT = 0.37
-const FRAME_MS = 24
+const FRAME_MS = 40
 
 const field = (x: number, y: number, t: number) => {
   let f = Math.sin(x * 1.0 + t * 0.6) * 0.5

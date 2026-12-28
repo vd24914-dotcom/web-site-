@@ -16,7 +16,9 @@ export function SiteBackground() {
     <div className="site-veil" aria-hidden="true">
       <div className="site-veil-layer"><GradientBackground /></div>
       <div className="site-veil-layer veil-dim" />
-      <div className="site-veil-layer site-veil-lines"><ContourLines /></div>
+      {/* Линии движутся медленно и полупрозрачно: быстрый узор под размытыми карточками
+          воспринимался как мерцание в верхней части страницы */}
+      <div className="site-veil-layer site-veil-lines"><ContourLines speed={0.4} opacity={0.45} /></div>
     </div>
   )
 }

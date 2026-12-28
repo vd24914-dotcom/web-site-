@@ -74,7 +74,7 @@ export default function CategoriesPage() {
             <button onClick={() => setEditing(null)} aria-label="Закрыть" style={{ position: 'absolute', top: 16, right: 16, background: 'var(--cream-dark)', border: 'none', cursor: 'pointer', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={18} color="var(--text-sub)" /></button>
             <h2 className="font-display" style={{ fontSize: '1.3rem', color: 'var(--text)', marginBottom: 20 }}>{editing.id ? 'Редактировать категорию' : 'Новая категория'}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <ImageUploader value={editing.icon} onChange={url => setEditing({ ...editing, icon: url })} label="Иконка категории (картинка)" hint="Лучше квадратный PNG с прозрачным фоном. Если не загружать — покажется эмодзи." />
+              <ImageUploader value={editing.icon} onChange={url => setEditing({ ...editing, icon: url })} label="Иконка категории (картинка)" aspect="1:1" preview="category" transparent hint="Лучше квадратный PNG с прозрачным фоном. После выбора файла откроется редактор: можно обрезать, приблизить, повернуть. Если не загружать — покажется эмодзи." />
               <div>
                 <label style={{ display: 'block', fontWeight: 500, color: 'var(--text)', marginBottom: 6, fontSize: '.875rem' }}>Название *</label>
                 <input className="input" placeholder="Например: Сумки" value={editing.name || ''} onChange={e => setEditing({ ...editing, name: e.target.value })} />

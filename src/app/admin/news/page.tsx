@@ -86,7 +86,7 @@ export default function NewsPage() {
               {editing.id ? 'Редактировать новость' : 'Новая новость'}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <ImageUploader value={editing.image} onChange={url => setEditing({ ...editing, image: url })} label="Картинка новости" />
+              <ImageUploader value={editing.image} onChange={url => setEditing({ ...editing, image: url })} label="Картинка новости" aspect="16:9" />
               <div>
                 <label style={{ display: 'block', fontWeight: 500, color: 'var(--text)', marginBottom: 6, fontSize: '.875rem' }}>Заголовок *</label>
                 <input className="input" placeholder="Например: Новая зимняя коллекция!" value={editing.title || ''} onChange={e => setEditing({ ...editing, title: e.target.value })} />

@@ -251,7 +251,7 @@ function HeroExtra({ values, set, cats, setCat }: { values: Record<string, strin
                     <input type="checkbox" checked={idx >= 0} onChange={() => toggle(c.slug)} />
                     <span>{idx >= 0 ? `На главной · ${idx + 1}` : 'Не показывается'}</span>
                   </label>
-                  <ImageUploader value={c.icon || ''} onChange={url => setCat(c.id, { icon: url })} hint="PNG с прозрачным фоном" />
+                  <ImageUploader value={c.icon || ''} onChange={url => setCat(c.id, { icon: url })} aspect="1:1" preview="category" transparent hint="PNG с прозрачным фоном" />
                   <div className="ad-cat-fields">
                     <input className="ad-input" value={c.name} onChange={e => setCat(c.id, { name: e.target.value })} placeholder="Название" />
                     <input className="ad-input emoji" value={c.emoji || ''} onChange={e => setCat(c.id, { emoji: e.target.value })} title="Эмодзи, если нет картинки" />
@@ -305,7 +305,7 @@ function ReelsEditor({ values, set }: { values: Record<string, string>; set: (k:
                   <button type="button" className="danger" onClick={() => setReels(reels.filter((_, j) => j !== i))} aria-label="Удалить"><Trash2 size={15} /></button>
                 </div>
               </div>
-              <ImageUploader value={r.cover} onChange={url => setReels(reels.map((x, j) => j === i ? { ...x, cover: url || undefined } : x))} hint="Вертикальный кадр 9:16" />
+              <ImageUploader value={r.cover} onChange={url => setReels(reels.map((x, j) => j === i ? { ...x, cover: url || undefined } : x))} aspect="9:16" hint="Вертикальный кадр 9:16" />
             </div>
           </div>
         ))}

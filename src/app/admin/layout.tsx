@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { LayoutDashboard, Package, ShoppingBag, Tag, Settings, LogOut, Type, Newspaper, Menu, X, ExternalLink } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Tag, Settings, LogOut, Type, Newspaper, Menu, X, ExternalLink, ShieldCheck } from 'lucide-react'
 
 const NAV = [
   { href: '/admin',            icon: LayoutDashboard, label: 'Обзор' },
@@ -12,6 +12,7 @@ const NAV = [
   { href: '/admin/news',       icon: Newspaper,       label: 'Новости' },
   { href: '/admin/appearance', icon: Type,            label: 'Контент сайта' },
   { href: '/admin/settings',   icon: Settings,        label: 'Настройки' },
+  { href: '/admin/security',   icon: ShieldCheck,     label: 'Безопасность' },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -30,7 +30,7 @@ export default function AdminLogin() {
           {error && <div style={{ background:'#fee2e2', color:'#991b1b', padding:'10px 14px', borderRadius:10, fontSize:'.85rem' }}>{error}</div>}
           <div>
             <label style={{ display:'block', fontWeight:600, color:'var(--text)', marginBottom:7, fontSize:'.875rem' }}>Email</label>
-            <input className="input" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@uyutnit.uz"/>
+            <input className="input" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@fimushkin.uz"/>
           </div>
           <div>
             <label style={{ display:'block', fontWeight:600, color:'var(--text)', marginBottom:7, fontSize:'.875rem' }}>Пароль</label>

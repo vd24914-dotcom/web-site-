@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseJSON } from '@/lib/utils'
+import { getTelegramConfig } from '@/lib/admin-config'
 
 // Диагностика Telegram: проверяет реальный сценарий заявки
 // (текст с разметкой + фото товара). Защищено ?secret=JWT_SECRET.
@@ -10,8 +11,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const token = process.env.TELEGRAM_BOT_TOKEN
-  const chatId = process.env.TELEGRAM_CHAT_ID
+  const { token, chatIds } = await getTelegramConfig()
+  const chatId = chatIds[0]
 
   const info: any = {
     hasToken: !!token,
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
     chatId: chatId || null,
   }
   if (!token || !chatId) {
-    return NextResponse.json({ ...info, reason: 'Нет TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID' })
+    return NextResponse.json({ ...info, reason: 'Telegram не настроен: нет токена или Chat ID (Админка → Настройки)' })
   }
 
   // Берём первый товар с фото, чтобы проверить реальную ссылку

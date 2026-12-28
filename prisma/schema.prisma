@@ -73,6 +73,13 @@ model SiteSettings {
   value String
 }
 
+/// Служебные настройки админки (токен Telegram-бота, коды подтверждения).
+/// Отдельно от SiteSettings, чтобы они никогда не попадали в публичные страницы.
+model AdminConfig {
+  key   String @id
+  value String
+}
+
 model News {
   id        Int      @id @default(autoincrement())
   title     String

@@ -2,7 +2,7 @@ export const revalidate = 3600
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, parseImages } from '@/lib/utils'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ProductView } from '@/components/ProductView'
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const p = await prisma.product.findUnique({ where: { slug } }).catch(() => null)
   if (!p) return { title: 'Товар не найден' }
-  const imgs = parseJSON((p as any).images || '[]')
+  const imgs = parseImages((p as any).images)
   return {
     title: (p as any).metaTitle || p.name,
     description: (p as any).metaDesc || p.description.slice(0, 160),

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, parseImages } from '@/lib/utils'
 import { ProductGallery } from '@/components/ProductGallery'
 import { RestockCountdown } from '@/components/RestockCountdown'
 import { ProductBuy } from '@/components/ProductBuy'
@@ -15,7 +15,7 @@ import { SiteIcon } from '@/components/SiteIcon'
  */
 export function ProductView({ p, settings }: { p: any; settings: Record<string, string> }) {
   const t = makeT(settings)
-  const images: string[] = parseJSON(p.images || '[]')
+  const images: string[] = parseImages(p.images)
   const colors: string[] = parseJSON(p.colors || '[]')
   const sizes: string[] = parseJSON(p.sizes || '[]')
   const sku = String(p.id).padStart(4, '0')

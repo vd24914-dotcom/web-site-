@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { OrderModal } from '@/components/OrderModal'
 import { CardAddButton } from '@/components/CardAddButton'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, parseImages } from '@/lib/utils'
 import { PriceTag } from '@/components/PriceTag'
 import { SaleBadge } from '@/components/SaleBadge'
 import { RestockCountdown } from '@/components/RestockCountdown'
@@ -23,7 +23,7 @@ interface Props {
  * без движения при prefers-reduced-motion).
  */
 export function ProductCard({ p, showDescription = false }: Props) {
-  const imgs = parseJSON(p.images || '[]')
+  const imgs = parseImages(p.images)
   const img = imgs[0]
   return (
     <div className="pcard">

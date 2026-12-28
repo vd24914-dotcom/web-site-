@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react'
 import { Upload, X, Loader2, Image as ImageIcon, CheckCircle } from 'lucide-react'
 import { resizeImageToBlob } from '@/lib/image'
+import { isDeadImage } from '@/lib/utils'
 
 interface Props {
   value?: string
@@ -14,6 +15,8 @@ export function ImageUploader({ value, onChange, label, hint }: Props) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const dead = !!value && (broken || isDeadImage(value))
   const inputRef = useRef<HTMLInputElement>(null)
 
   const upload = async (file: File) => {
@@ -27,6 +30,7 @@ export function ImageUploader({ value, onChange, label, hint }: Props) {
       const res = await fetch('/api/upload', { method: 'POST', body: fd })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Ошибка загрузки')
+      setBroken(false)
       onChange(data.url)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 2000)
@@ -49,7 +53,14 @@ export function ImageUploader({ value, onChange, label, hint }: Props) {
       {/* Preview */}
       {value && (
         <div style={{ position: 'relative', display: 'inline-block', marginBottom: 12 }}>
-          <img src={value} alt="Preview" style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 12, border: '2px solid var(--border)', display: 'block' }} />
+          {dead ? (
+            <div style={{ width: 120, height: 120, borderRadius: 12, border: '2px dashed #f59e0b', background: '#fffbeb', color: '#92400e', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10, textAlign: 'center', fontSize: '.72rem', lineHeight: 1.3 }}>
+              <ImageIcon size={22} />
+              Старая картинка недоступна — загрузите новую
+            </div>
+          ) : (
+            <img src={value} alt="Preview" onError={() => setBroken(true)} style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 12, border: '2px solid var(--border)', display: 'block' }} />
+          )}
           <button onClick={() => onChange('')}
             style={{ position: 'absolute', top: -8, right: -8, background: '#ef4444', border: 'none', borderRadius: '50%', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'white' }}>
             <X size={12} />
@@ -75,7 +86,7 @@ export function ImageUploader({ value, onChange, label, hint }: Props) {
         ) : (
           <>
             <Upload size={24} style={{ color: 'var(--text-sub)', margin: '0 auto 8px' }} />
-            <p style={{ color: 'var(--text)', fontSize: '.875rem', fontWeight: 500, marginBottom: 4 }}>Нажмите или перетащите файл</p>
+            <p style={{ color: 'var(--text)', fontSize: '.875rem', fontWeight: 500, marginBottom: 4 }}>{value ? 'Нажмите, чтобы заменить картинку' : 'Нажмите или перетащите файл'}</p>
             <p style={{ color: 'var(--text-sub)', fontSize: '.78rem' }}>JPG, PNG, WebP, SVG — любой размер</p>
           </>
         )}

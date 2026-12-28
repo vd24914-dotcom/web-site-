@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { parseImages } from '@/lib/utils'
 import { prisma } from '@/lib/prisma'
 import { normalizeQuery, searchProducts } from '@/lib/search'
 import { isSaleActive } from '@/lib/sale'
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
   const found = searchProducts(products as any[], q)
   const items = found.slice(0, 8).map((p: any) => {
     let image: string | null = null
-    try { image = JSON.parse(p.images || '[]')[0] || null } catch {}
+    image = parseImages(p.images)[0] || null
     return {
       id: p.id, slug: p.slug, name: p.name, price: p.price, onSale: isSaleActive(p), salePrice: p.salePrice,
       image, category: p.category?.name || '', emoji: p.category?.emoji || '🧶',

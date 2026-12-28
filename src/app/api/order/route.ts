@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendTelegram, sendTelegramPhoto, sendTelegramAlbum } from '@/lib/telegram'
 import { isSaleActive } from '@/lib/sale'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, parseImages } from '@/lib/utils'
 
 // Экранируем спецсимволы, чтобы Telegram (parse_mode HTML) не падал
 const esc = (s: any) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
       if (!pr) continue
       const sale = isSaleActive(pr)
       if (pr.quantity != null && pr.quantity <= 0) continue
-      const imgs = parseJSON(pr.images || '[]')
+      const imgs = parseImages(pr.images)
       cart.push({ productId: pr.id, name: pr.name, qty: Math.min(99, pr.quantity != null ? pr.quantity : 99, Math.max(1, Number(i.qty) || 1)), price: sale ? pr.salePrice : pr.price,
         color: String(i.color || '').slice(0, 60), size: String(i.size || '').slice(0, 60), image: typeof imgs[0] === 'string' ? imgs[0] : '' })
     }
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
   let photo: string | null = null
   if (cart.length && cart[0].image && cart[0].image.startsWith('http')) photo = cart[0].image
   if (product) {
-    const imgs = parseJSON(product.images || '[]')
+    const imgs = parseImages(product.images)
     if (imgs[0] && typeof imgs[0] === 'string' && imgs[0].startsWith('http')) photo = imgs[0]
   }
 

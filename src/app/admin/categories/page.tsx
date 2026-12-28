@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, RefreshCw, Edit2, X, Save, Loader2 } from 'lucide-react'
 import { ImageUploader } from '@/components/ImageUploader'
+import { isDeadImage } from '@/lib/utils'
 
 export default function CategoriesPage() {
   const [cats, setCats] = useState<any[]>([])
@@ -52,10 +53,13 @@ export default function CategoriesPage() {
           <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-sub)' }}><div style={{ fontSize: 48, marginBottom: 12 }}>🏷️</div>Категорий пока нет. Добавьте первую!</div>
         ) : cats.map((c: any) => (
           <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: '1px solid var(--border)' }}>
-            {c.icon
+            {c.icon && !isDeadImage(c.icon)
               ? <img src={c.icon} alt="" style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 8, flexShrink: 0 }} />
               : <span style={{ fontSize: 28, width: 40, textAlign: 'center', flexShrink: 0 }}>{c.emoji}</span>}
-            <span style={{ flex: 1, fontWeight: 600, color: 'var(--text)' }}>{c.name}</span>
+            <span style={{ flex: 1, fontWeight: 600, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {c.name}
+              {isDeadImage(c.icon) && <span style={{ fontSize: '.7rem', fontWeight: 600, background: '#fffbeb', color: '#92400e', border: '1px solid #fcd34d', padding: '2px 8px', borderRadius: 999 }}>нет картинки — загрузите</span>}
+            </span>
             <span style={{ fontSize: '.8rem', color: 'var(--text-sub)', background: 'var(--cream-dark)', padding: '4px 10px', borderRadius: 20, whiteSpace: 'nowrap' }}>№ {c.sortOrder}</span>
             <button onClick={() => setEditing({ ...c, icon: c.icon || '' })} aria-label="Изменить" title="Изменить" style={{ background: 'var(--pink-light)', border: 'none', cursor: 'pointer', color: 'var(--pink-dark)', padding: '6px 10px', borderRadius: 8 }}><Edit2 size={14} /></button>
             <button onClick={() => del(c.id)} aria-label="Удалить" title="Удалить" style={{ background: '#fee2e2', border: 'none', cursor: 'pointer', color: '#991b1b', padding: '6px 10px', borderRadius: 8 }}><Trash2 size={14} /></button>

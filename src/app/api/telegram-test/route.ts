@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { parseJSON } from '@/lib/utils'
+import { parseJSON, parseImages } from '@/lib/utils'
 import { getTelegramConfig } from '@/lib/admin-config'
 
 // Диагностика Telegram: проверяет реальный сценарий заявки
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
   // Берём первый товар с фото, чтобы проверить реальную ссылку
   const product: any = await prisma.product.findFirst({ orderBy: { id: 'desc' } }).catch(() => null)
-  const imgs = product ? parseJSON(product.images || '[]') : []
+  const imgs = product ? parseImages(product.images) : []
   const photoUrl = imgs[0] && typeof imgs[0] === 'string' ? imgs[0] : null
 
   const send = async (method: string, payload: any) => {

@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { parseJSON, formatPrice } from '@/lib/utils'
+import { parseJSON, formatPrice, liveImage } from '@/lib/utils'
 import { TEXTS } from '@/lib/texts'
 import { Footer } from '@/components/Footer'
 import { OrderModal } from '@/components/OrderModal'
@@ -58,7 +58,7 @@ export default async function HomePage() {
   // Первый блок: заголовок в две строки (первая — градиентом), карточки категорий по выбору из админки
   const heroTitle = s('hero_title').split('\n').map((l) => l.trim()).filter(Boolean)
   const heroCategories = pickHeroCategories(categories as any[], settings.hero_categories).map((c: any) => ({
-    title: c.name, href: `/catalog?category=${c.slug}`, image: c.icon || undefined, emoji: c.emoji,
+    title: c.name, href: `/catalog?category=${c.slug}`, image: liveImage(c.icon), emoji: c.emoji,
   }))
 
   return (

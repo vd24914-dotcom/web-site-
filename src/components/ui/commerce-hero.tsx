@@ -78,7 +78,7 @@ export function CommerceHero({
               </nav>
 
               <Sheet>
-                <div className="lg:hidden ml-auto flex items-center gap-1.5"><ThemeToggle /><CartButton /><SheetTrigger asChild>
+                <div className="lg:hidden ml-auto flex items-center gap-1"><SearchBox compact /><ThemeToggle /><CartButton /><SheetTrigger asChild>
                   <Button variant="ghost" size="icon" className="hover:text-primary transition-colors" aria-label="Меню">
                     <Menu className="w-5 h-5" />
                   </Button>
@@ -140,14 +140,14 @@ export function CommerceHero({
           </header>
 
           <motion.section
-            className="w-full px-4 py-24"
+            className="hero-intro w-full px-4 py-24"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
             <div className="mx-auto text-center">
               <motion.h1
-                className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight"
+                className="hero-h1 text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
@@ -164,7 +164,7 @@ export function CommerceHero({
               </motion.h1>
               {subtitle && (
                 <motion.p
-                  className="text-base md:text-lg text-foreground/70 max-w-2xl mx-auto leading-relaxed"
+                  className="hero-sub text-base md:text-lg text-foreground/70 max-w-2xl mx-auto leading-relaxed"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
@@ -177,17 +177,17 @@ export function CommerceHero({
         </div>
 
         {categories.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-7xl mx-auto mt-6">
+          <div className="hero-cats grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 max-w-7xl mx-auto mt-6">
             {categories.map((category, index) => (
               <motion.div
                 key={category.title + category.href}
-                className="group relative bg-white dark:bg-[#241823] border border-white/80 dark:border-white/10 rounded-3xl p-4 sm:p-6 min-h-[250px] sm:min-h-[300px] w-full overflow-hidden shadow-[0_14px_40px_rgba(120,50,90,.08)] hover:shadow-[0_24px_60px_rgba(120,50,90,.14)] hover:-translate-y-1 transition-all duration-500"
+                className="group relative bg-white dark:bg-[#241823] border border-white/80 dark:border-white/10 rounded-3xl p-3 sm:p-6 min-h-[200px] sm:min-h-[300px] w-full overflow-hidden shadow-[0_14px_40px_rgba(120,50,90,.08)] hover:shadow-[0_24px_60px_rgba(120,50,90,.14)] hover:-translate-y-1 transition-all duration-500"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1, ease: "easeOut" }}
               >
                 <Link href={category.href} className="absolute inset-0 z-20">
-                  <h2 className="text-center text-2xl sm:text-3xl md:text-4xl lg:text-[clamp(1.5rem,4vw,2.5rem)] font-bold relative z-10 text-foreground my-2 sm:my-4 group-hover:text-primary transition-colors duration-300">
+                  <h2 className="text-center text-xl sm:text-3xl md:text-4xl lg:text-[clamp(1.5rem,4vw,2.5rem)] font-bold relative z-10 text-foreground my-2 sm:my-4 group-hover:text-primary transition-colors duration-300">
                     {category.title}
                   </h2>
                   <div className="absolute inset-0 flex items-center justify-center p-4">

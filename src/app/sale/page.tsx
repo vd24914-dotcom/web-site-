@@ -55,7 +55,7 @@ export default async function SalePage() {
                 <Link href="/catalog" className="btn-primary">{t('sale_page_empty_btn')}</Link>
               </div>
             ) : (
-              <div className="home-panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
+              <div className="home-panel pgrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
                 {(products as any[]).map((p, i) => {
                   return (
                     <ScrollReveal key={p.id} delay={(i % 3) * 80}>

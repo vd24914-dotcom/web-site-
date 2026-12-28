@@ -119,7 +119,7 @@ export default async function HomePage() {
                   <Link href="/catalog?filter=picks" className="btn-outline">{s('featured_btn')} <ArrowRight size={16} /></Link>
                 </div>
               </ScrollReveal>
-              <div className="home-panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
+              <div className="home-panel pgrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
                 {(featured as any[]).map((p, i) => (
                   <ScrollReveal key={p.id} delay={(i % 3) * 80}>
                     <ProductCard p={p} />
@@ -144,7 +144,7 @@ export default async function HomePage() {
                   <Link href="/sale" className="btn-outline">{s('sale_block_btn')} <ArrowRight size={16} /></Link>
                 </div>
               </ScrollReveal>
-              <div className="home-panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
+              <div className="home-panel pgrid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
                 {onSale.map((p, i) => (
                   <ScrollReveal key={p.id} delay={(i % 3) * 80}>
                     <ProductCard p={p} />

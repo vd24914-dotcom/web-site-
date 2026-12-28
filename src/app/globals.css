@@ -770,7 +770,7 @@ html[data-welcome="1"] .welcome {
   background:radial-gradient(ellipse at 50% 42%,#fffdf6,#fff0d9);
   color:#512d39; text-align:center; transition:opacity .35s ease; touch-action:none; overscroll-behavior:contain;
 }
-[data-theme="dark"] .welcome { background:radial-gradient(ellipse at 50% 42%,#2e1d29,#1a1219); color:#f4e9ee; }
+html[data-theme="dark"][data-welcome="1"] .welcome { background:radial-gradient(ellipse at 50% 42%,#2e1d29,#1a1219); color:#f4e9ee; }
 .welcome.welcome-out { opacity:0; pointer-events:none; }
 .welcome-fig { position:relative; margin:0; width:min(88vw,52dvh,52vh,460px); animation:welcome-pop .8s both; }
 .welcome-fig canvas { display:block; width:100%; height:auto; mask-image:linear-gradient(black 96%,transparent); -webkit-mask-image:linear-gradient(black 96%,transparent); }
